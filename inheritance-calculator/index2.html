@@ -227,6 +227,34 @@
   }
   .nav-btn:hover { background: #357ab8; }
   .nav-btn svg { width: 14px; height: 14px; display: block; }
+
+  /* New styles for the combined section */
+  .combined-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px dashed #ccc;
+    display: none;
+  }
+  body.dark .combined-section { border-top-color: #444; }
+  .combined-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .combined-header h2 {
+    margin: 0;
+    font-size: 1.1em;
+    color: #2c3e50;
+  }
+  body.dark .combined-header h2 { color: #e8e8e8; }
+  .copy-btn {
+    background: #10b981;
+    padding: 6px 12px;
+    font-size: 0.8em;
+    margin: 0;
+  }
+  .copy-btn:hover { background: #059669; }
 </style>
 </head>
 <body>
@@ -280,6 +308,16 @@
   </div>
 
   <div id="ratioResults" class="results-box"></div>
+
+  <!-- STAGE 3: COMBINED SUMMARY -->
+  <div id="combinedSection" class="combined-section">
+    <div class="combined-header">
+      <h2>Combined Summary</h2>
+      <button type="button" class="copy-btn" onclick="copyCombinedResults()">Copy Results</button>
+    </div>
+    <div id="combinedResults" class="results-box" style="display:block; border-left-color:#10b981;"></div>
+  </div>
+
 </div>
 
 <script>
@@ -304,7 +342,7 @@ function addRecipientRow(containerId, name = "", fraction = "") {
   row.innerHTML = `
     <div><input type="text" class="name-input" placeholder="" value="${escapeHtml(name)}" oninput="saveState()"></div>
     <div><input type="text" class="fraction-input" placeholder="" value="${escapeHtml(fraction)}" oninput="saveState()"></div>
-    <button type="button" class="remove-btn" title="Remove" onclick="this.parentElement.remove(); saveState();">×</button>
+    <button type="button" class="remove-btn" title="Remove" onclick="this.parentElement.remove(); saveState(); updateCombined();">×</button>
   `;
   container.appendChild(row);
 }
@@ -410,7 +448,7 @@ function calculateFixed() {
       fixedSum += share;
       fixedHtml += `<div class="result-row">
         <span class="name">${escapeHtml(r.name)}</span>
-        <span class="points">${share.toFixed(6)} points (${frac})</span>
+        <span class="points">${share.toFixed(6)} points</span>
       </div>`;
     });
 
@@ -426,6 +464,7 @@ function calculateFixed() {
 
     document.getElementById("ratioTotal").value = leftover;
     saveState();
+    updateCombined();
 
   } catch (err) {
     fixedResultsEl.innerHTML = `<div class="error">Error: ${escapeHtml(err.message)}</div>`;
@@ -440,6 +479,7 @@ function resetFixed() {
   document.getElementById("fixedResults").innerHTML = "";
   addFixedRecipient();
   saveState();
+  updateCombined();
 }
 
 // --- STAGE 2: RATIO SHARES ---
@@ -471,6 +511,7 @@ function calculateRatio() {
     ratioResultsEl.style.display = "block";
 
     saveState();
+    updateCombined();
 
   } catch (err) {
     ratioResultsEl.innerHTML = `<div class="error">Error: ${escapeHtml(err.message)}</div>`;
@@ -485,6 +526,78 @@ function resetRatio() {
   document.getElementById("ratioResults").innerHTML = "";
   addRatioRecipient();
   saveState();
+  updateCombined();
+}
+
+// --- COMBINED SUMMARY ---
+function updateCombined() {
+  const fixedBox = document.getElementById("fixedResults");
+  const ratioBox = document.getElementById("ratioResults");
+  const combinedSection = document.getElementById("combinedSection");
+  const combinedResults = document.getElementById("combinedResults");
+
+  const fixedCalculated = fixedBox.style.display === "block" && !fixedBox.querySelector(".error");
+  const ratioCalculated = ratioBox.style.display === "block" && !ratioBox.querySelector(".error");
+
+  if (fixedCalculated && ratioCalculated) {
+    combinedSection.style.display = "block";
+    
+    let html = "";
+    let totalSum = 0;
+
+    const fixedRows = fixedBox.querySelectorAll(".result-row");
+    fixedRows.forEach(row => {
+      const name = row.querySelector(".name").textContent;
+      const pointsText = row.querySelector(".points").textContent;
+      const pointsVal = parseFloat(pointsText);
+      totalSum += pointsVal;
+      html += `<div class="result-row"><span class="name">${escapeHtml(name)}</span><span class="points">${pointsText}</span></div>`;
+    });
+
+    const ratioRows = ratioBox.querySelectorAll(".result-row");
+    ratioRows.forEach(row => {
+      const name = row.querySelector(".name").textContent;
+      const pointsText = row.querySelector(".points").textContent;
+      const pointsVal = parseFloat(pointsText);
+      totalSum += pointsVal;
+      html += `<div class="result-row"><span class="name">${escapeHtml(name)}</span><span class="points">${pointsText}</span></div>`;
+    });
+
+    // FIX APPLIED: Changed .toFixed(6) to .toFixed(2)
+    html += `<div class="sum-line" style="font-weight:bold; color:inherit;">Total Distributed: ${totalSum.toFixed(2)}</div>`;
+    
+    combinedResults.innerHTML = html;
+  } else {
+    combinedSection.style.display = "none";
+    combinedResults.innerHTML = "";
+  }
+}
+
+function copyCombinedResults() {
+  const combinedResults = document.getElementById("combinedResults");
+  if (!combinedResults) return;
+
+  let textToCopy = "";
+  const rows = combinedResults.querySelectorAll(".result-row");
+  rows.forEach(row => {
+    const name = row.querySelector(".name").textContent;
+    const points = row.querySelector(".points").textContent;
+    textToCopy += `${name}: ${points}\n`;
+  });
+
+  const sumLine = combinedResults.querySelector(".sum-line");
+  if (sumLine) {
+    textToCopy += `\n${sumLine.textContent}`;
+  }
+
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    const btn = document.querySelector(".copy-btn");
+    const originalText = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = originalText; }, 2000);
+  }).catch(err => {
+    alert("Failed to copy: " + err);
+  });
 }
 
 // ================= STATE PERSISTENCE =================
@@ -500,85 +613,4 @@ function saveState() {
     ratioResultsVisible: document.getElementById("ratioResults").style.display === "block"
   };
   document.querySelectorAll("#fixedRecipients .recipient-row").forEach(row => {
-    state.fixedRecipients.push({
-      name: row.querySelector(".name-input").value,
-      fraction: row.querySelector(".fraction-input").value
-    });
-  });
-  document.querySelectorAll("#ratioRecipients .recipient-row").forEach(row => {
-    state.ratioRecipients.push({
-      name: row.querySelector(".name-input").value,
-      fraction: row.querySelector(".fraction-input").value
-    });
-  });
-  sessionStorage.setItem("ratioState", JSON.stringify(state));
-}
-
-function loadState() {
-  const raw = sessionStorage.getItem("ratioState");
-  if (!raw) {
-    addFixedRecipient();
-    addRatioRecipient();
-    return;
-  }
-  try {
-    const state = JSON.parse(raw);
-    document.getElementById("fixedTotal").value = state.fixedTotal ?? 100;
-    document.getElementById("ratioTotal").value = state.ratioTotal ?? 100;
-
-    document.getElementById("fixedRecipients").innerHTML = "";
-    if (state.fixedRecipients && state.fixedRecipients.length) {
-      state.fixedRecipients.forEach(r => addFixedRecipient(r.name, r.fraction));
-    } else {
-      addFixedRecipient();
-    }
-
-    document.getElementById("ratioRecipients").innerHTML = "";
-    if (state.ratioRecipients && state.ratioRecipients.length) {
-      state.ratioRecipients.forEach(r => addRatioRecipient(r.name, r.fraction));
-    } else {
-      addRatioRecipient();
-    }
-
-    if (state.fixedResultsHTML) {
-      document.getElementById("fixedResults").innerHTML = state.fixedResultsHTML;
-      document.getElementById("fixedResults").style.display = state.fixedResultsVisible ? "block" : "none";
-    }
-    if (state.ratioResultsHTML) {
-      document.getElementById("ratioResults").innerHTML = state.ratioResultsHTML;
-      document.getElementById("ratioResults").style.display = state.ratioResultsVisible ? "block" : "none";
-    }
-  } catch (e) {
-    addFixedRecipient();
-    addRatioRecipient();
-  }
-}
-
-// ================= BROWSER-SAFE NAVIGATION =================
-function goToPrevious() {
-  saveState();
-  window.location.href = "index.html";
-}
-
-// ================= THEME =================
-const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-function applySystemTheme() {
-  document.body.classList.toggle("dark", mediaQuery.matches);
-  updateThemeIcon();
-}
-function updateThemeIcon() {
-  const btn = document.getElementById("themeBtn");
-  btn.innerHTML = document.body.classList.contains("dark") ? SUN_ICON : MOON_ICON;
-}
-function toggleTheme() {
-  document.body.classList.toggle("dark");
-  updateThemeIcon();
-}
-mediaQuery.addEventListener("change", applySystemTheme);
-
-// ================= INIT =================
-loadState();
-applySystemTheme();
-</script>
-</body>
-</html>
+    state.fixedRecipients.push(
