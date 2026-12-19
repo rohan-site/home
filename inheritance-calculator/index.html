@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b2b44" id="themeColorMeta">
+<title>Calculator Suite</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --primary: #1e6f5c;
+    --primary-dark: #155547;
+    --dark: #0b2b44;
+    --text: #143750;
+    --muted: #4e6f8c;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #dbe5ee;
+    --lesson-header-bg: #fbfdff;
+    --lesson-shadow: rgba(10, 40, 60, 0.05);
+    --lesson-active: rgba(30, 111, 92, 0.15);
+    --number-shadow: rgba(26, 95, 80, 0.25);
+    --header-grad-start: #0b2b44;
+    --header-grad-end: #153e5c;
+    --header-sub: #a9c6e0;
+    --header-icon: #7fd1b9;
+    --progress-track: rgba(255, 255, 255, 0.12);
+    --progress-fill-start: #7fd1b9;
+    --progress-fill-end: #4db6ac;
+    --toggle-bg: rgba(255, 255, 255, 0.12);
+    --toggle-border: rgba(255, 255, 255, 0.25);
+    --toggle-color: #7fd1b9;
+    --intro-color: #4e6f8c;
+  }
+
+  [data-theme="dark"] {
+    --primary: #4db6ac;
+    --primary-dark: #3a9a91;
+    --dark: #0a121a;
+    --text: #d8e4ef;
+    --muted: #93aec7;
+    --bg: #0b1218;
+    --card: #16222e;
+    --border: #243343;
+    --lesson-header-bg: #1a2836;
+    --lesson-shadow: rgba(0, 0, 0, 0.35);
+    --lesson-active: rgba(77, 182, 172, 0.22);
+    --number-shadow: rgba(77, 182, 172, 0.3);
+    --header-grad-start: #071019;
+    --header-grad-end: #0e1f2e;
+    --header-sub: #8aa3bc;
+    --header-icon: #4db6ac;
+    --progress-track: rgba(255, 255, 255, 0.08);
+    --progress-fill-start: #4db6ac;
+    --progress-fill-end: #2f8f86;
+    --toggle-bg: rgba(77, 182, 172, 0.15);
+    --toggle-border: rgba(77, 182, 172, 0.4);
+    --toggle-color: #7fd1b9;
+    --intro-color: #93aec7;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-size: 15px;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      zoom: 1.2;
+      -moz-transform: scale(1.2);
+      -moz-transform-origin: 0 0;
+      overflow-x: hidden;
+    }
+    @-moz-document url-prefix() {
+      body { width: 83.3333%; }
+    }
+  }
+
+  /* ===== Sticky Mobile Header ===== */
+  .mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, var(--header-grad-start) 0%, var(--header-grad-end) 100%);
+    color: #fff;
+    padding: 0.75rem 1rem;
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .mobile-header .header-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  }
+  .mobile-header .brand {
+    display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1;
+  }
+  .mobile-header .brand-icon {
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .mobile-header .brand-icon i {
+    color: var(--header-icon); font-size: 1rem; transition: color 0.3s ease;
+  }
+  .mobile-header .brand-text { min-width: 0; }
+  .mobile-header .brand-text h1 {
+    font-size: 1rem; font-weight: 700; letter-spacing: -0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mobile-header .brand-text p {
+    font-size: 0.68rem; color: var(--header-sub);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color 0.3s ease;
+  }
+  .mobile-header .header-actions {
+    display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
+  }
+
+  .theme-toggle {
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    background: var(--toggle-bg);
+    border: 1px solid var(--toggle-border);
+    color: var(--toggle-color);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+  }
+  .theme-toggle:hover { transform: scale(1.06); }
+  .theme-toggle:active { transform: scale(0.92); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .theme-toggle .icon-sun { display: none; }
+  .theme-toggle .icon-moon { display: inline-block; }
+  [data-theme="dark"] .theme-toggle .icon-sun { display: inline-block; }
+  [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  .header-progress {
+    margin-top: 0.55rem; height: 3px; background: var(--progress-track);
+    border-radius: 3px; overflow: hidden; transition: background-color 0.3s ease;
+  }
+  .header-progress::after {
+    content: ''; display: block; height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--progress-fill-start), var(--progress-fill-end));
+    border-radius: 3px; animation: shimmer 3s ease-in-out infinite;
+    transition: background 0.3s ease;
+  }
+  @keyframes shimmer { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* ===== Intro banner ===== */
+  .intro-banner { padding: 1.1rem 1rem 0.5rem; text-align: center; }
+  .intro-banner h2 {
+    font-size: 0.78rem; font-weight: 500; color: var(--intro-color);
+    text-transform: uppercase; letter-spacing: 1.5px; transition: color 0.3s ease;
+  }
+  .intro-banner h2 i { color: var(--primary); margin-right: 4px; transition: color 0.3s ease; }
+
+  /* ===== Container ===== */
+  .container {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0.5rem 0.75rem 2.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 1.1rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px var(--lesson-shadow);
+    padding: 1rem 0.95rem;
+    margin-bottom: 1rem;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.2s ease;
+  }
+
+  h2.section {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 0.85rem 0;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+  h2.section::before {
+    content: '';
+    display: inline-flex;
+    width: 2.1rem; height: 2.1rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 6px var(--number-shadow);
+    flex-shrink: 0;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  h2.section.splitter::before { content: '½'; font-weight: 700; }
+  h2.section.fixed::before { content: '1'; }
+  h2.section.ratio::before { content: '2'; }
+
+  .field { margin-bottom: 10px; }
+  label {
+    display: block; font-weight: 600; margin-bottom: 4px;
+    font-size: 0.78em; color: var(--muted);
+    transition: color 0.3s; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: 9px;
+    font-size: 0.95em;
+    transition: border-color 0.2s, background 0.3s, color 0.3s, box-shadow 0.2s;
+    background: var(--bg); color: var(--text);
+    font-family: inherit;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--lesson-active);
+  }
+
+  button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 0.88em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    margin-right: 6px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover { background: var(--primary-dark); }
+  button:active { transform: translateY(1px); }
+  button.secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  button.secondary:hover { background: var(--lesson-header-bg); }
+
+  .recipient-row {
+    display: grid;
+    grid-template-columns: 3fr 1fr 34px;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .remove-btn {
+    background: transparent;
+    color: #c0392b;
+    border: 1px solid rgba(192, 57, 43, 0.3);
+    padding: 0;
+    margin: 0;
+    font-size: 1.05em;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+  }
+  .remove-btn:hover { background: rgba(192, 57, 43, 0.1); }
+  [data-theme="dark"] .remove-btn { color: #ff8a80; border-color: rgba(255, 138, 128, 0.3); }
+
+  .actions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .actions button { margin-right: 0; }
+
+  .results-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--lesson-header-bg);
+    border-radius: 10px;
+    border-left: 3px solid var(--primary);
+    display: none;
+    transition: background 0.3s;
+  }
+  .results-box h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.95em;
+    color: var(--text);
+    transition: color 0.3s;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92em;
+    gap: 8px;
+    transition: border-color 0.3s;
+  }
+  .result-row:last-of-type { border-bottom: none; }
+  .result-row .name { font-weight: 600; word-break: break-word; color: var(--text); }
+  .result-row .points {
+    font-family: "Courier New", monospace;
+    white-space: nowrap;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .ratio-line {
+    margin-top: 10px;
+    font-size: 0.82em;
+    color: var(--muted);
+    font-family: "Courier New", monospace;
+    word-break: break-all;
+    transition: color 0.3s;
+  }
+  .sum-line {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82em;
+    color: var(--muted);
+    font-family: "Courier New", monospace;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .leftover-line {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: rgba(30, 111, 92, 0.1);
+    border-radius: 8px;
+    font-size: 0.88em;
+    color: var(--primary);
+    font-weight: 700;
+    border-left: 3px solid var(--primary);
+    transition: background 0.3s, color 0.3s;
+  }
+  [data-theme="dark"] .leftover-line { background: rgba(77, 182, 172, 0.15); }
+
+  .error { color: #c0392b; font-weight: 600; margin-top: 8px; font-size: 0.88em; }
+  [data-theme="dark"] .error { color: #ff8a80; }
+
+  .awl-needed {
+    color: #c0392b;
+    font-weight: 700;
+    font-size: 0.95em;
+    margin-top: 6px;
+    display: block;
+  }
+  [data-theme="dark"] .awl-needed { color: #ff8a80; }
+
+  .splitter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Copy button inside a result box */
+  .result-copy-btn {
+    background: var(--primary);
+    padding: 6px 12px;
+    font-size: 0.78em;
+    margin: 0;
+  }
+  .result-copy-btn:hover { background: var(--primary-dark); }
+
+  .result-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .result-header-row h3 { margin: 0; }
+
+  /* Combined section */
+  .combined-section {
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .combined-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.85rem;
+  }
+  .combined-header h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .combined-header h2::before {
+    content: '✓';
+    display: inline-flex;
+    width: 2.1rem; height: 2.1rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 6px var(--number-shadow);
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+  .copy-btn {
+    background: var(--primary);
+    padding: 7px 13px;
+    font-size: 0.8em;
+    margin: 0;
+  }
+  .copy-btn:hover { background: var(--primary-dark); }
+
+  @media (min-width: 600px) {
+    .mobile-header .brand-text h1 { font-size: 1.15rem; }
+    .theme-toggle { width: 2.4rem; height: 2.4rem; font-size: 1rem; }
+    .container { max-width: 620px; padding: 0.75rem 1rem 3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Mobile Header ===== -->
+  <header class="mobile-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fas fa-calculator"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Calculator Suite</h1>
+          <p>Inheritance Calculators</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <i class="fas fa-moon icon-moon" aria-hidden="true"></i>
+          <i class="fas fa-sun icon-sun" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <div class="header-progress"></div>
+  </header>
+
+  <!-- ===== Intro ===== -->
+  <div class="intro-banner">
+    <h2><i class="fas fa-calculator"></i> Islamic Inheritance Tools</h2>
+  </div>
+
+  <main class="container">
+
+    <!-- 1. FRACTION SPLITTER -->
+    <section class="card">
+      <h2 class="section splitter">Fraction Splitter</h2>
+
+      <div class="splitter-grid">
+        <div class="field">
+          <label for="splitFraction">Fraction</label>
+          <input type="text" id="splitFraction" placeholder="" oninput="saveState()">
+        </div>
+        <div class="field">
+          <label for="splitPersons">Persons</label>
+          <input type="number" id="splitPersons" placeholder="" value="" step="1" min="1" oninput="saveState()">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" onclick="calculateSplit()">
+          <i class="fas fa-calculator"></i> Calculate
+        </button>
+        <button type="button" class="secondary" onclick="resetSplit()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+
+      <div id="splitResults" class="results-box"></div>
+    </section>
+
+    <!-- 2. FIXED SHARES -->
+    <section class="card">
+      <h2 class="section fixed">Fixed Shares</h2>
+
+      <div class="field">
+        <label for="fixedTotal">Total points to distribute</label>
+        <input type="number" id="fixedTotal" value="" step="any" oninput="saveState()">
+      </div>
+
+      <label>Fixed recipient and their fraction</label>
+      <div id="fixedRecipients"></div>
+      <button type="button" class="secondary" onclick="addFixedRecipient()" style="margin-top:8px;">
+        <i class="fas fa-plus"></i> Add Fixed Recipient
+      </button>
+
+      <div class="actions">
+        <button type="button" onclick="calculateFixed()">
+          <i class="fas fa-calculator"></i> Calculate
+        </button>
+        <button type="button" class="secondary" onclick="resetFixed()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+
+      <div id="fixedResults" class="results-box"></div>
+    </section>
+
+    <!-- 3. AWL SHARES -->
+    <section class="card">
+      <h2 class="section ratio">Awl Shares</h2>
+
+      <div class="field">
+        <label for="ratioTotal">Total points to distribute</label>
+        <input type="number" id="ratioTotal" value="" step="any" oninput="saveState()">
+      </div>
+
+      <label>Awl recipient and their fraction</label>
+      <div id="ratioRecipients"></div>
+      <button type="button" class="secondary" onclick="addRatioRecipient()" style="margin-top:8px;">
+        <i class="fas fa-plus"></i> Add Awl Recipient
+      </button>
+
+      <div class="actions">
+        <button type="button" onclick="calculateRatio()">
+          <i class="fas fa-calculator"></i> Calculate
+        </button>
+        <button type="button" class="secondary" onclick="resetRatio()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+
+      <div id="ratioResults" class="results-box"></div>
+    </section>
+
+    <!-- 4. COMBINED SUMMARY (Fixed + Awl) -->
+    <section id="combinedSection" class="card combined-section">
+      <div class="combined-header">
+        <h2>Combined Summary</h2>
+        <button type="button" class="copy-btn" onclick="copyCombinedResults()">
+          <i class="fas fa-copy"></i> Copy
+        </button>
+      </div>
+      <div id="combinedResults" class="results-box" style="display:block;"></div>
+    </section>
+
+  </main>
+
+<script>
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function addRecipientRow(containerId, name = "", fraction = "", onChange = null) {
+  const container = document.getElementById(containerId);
+  const row = document.createElement("div");
+  row.className = "recipient-row";
+  row.innerHTML = `
+    <div><input type="text" class="name-input" placeholder="" value="${escapeHtml(name)}" oninput="saveState()"></div>
+    <div><input type="text" class="fraction-input" placeholder="" value="${escapeHtml(fraction)}" oninput="saveState()"></div>
+    <button type="button" class="remove-btn" title="Remove" onclick="this.parentElement.remove(); saveState(); ${onChange ? onChange : ''}">×</button>
+  `;
+  container.appendChild(row);
+}
+
+function addFixedRecipient(name = "", fraction = "") {
+  addRecipientRow("fixedRecipients", name, fraction, "updateCombined();");
+}
+function addRatioRecipient(name = "", fraction = "") {
+  addRecipientRow("ratioRecipients", name, fraction, "updateCombined();");
+}
+
+function parseFraction(str) {
+  str = str.trim();
+  if (str === "") throw new Error("Empty fraction");
+  if (str.includes("/")) {
+    const [n, d] = str.split("/").map(s => s.trim());
+    const num = parseFloat(n);
+    const den = parseFloat(d);
+    if (isNaN(num) || isNaN(den)) throw new Error(`Invalid fraction: "${str}"`);
+    if (den === 0) throw new Error("Denominator cannot be zero");
+    return { num, den };
+  }
+  const num = parseFloat(str);
+  if (isNaN(num)) throw new Error(`Invalid number: "${str}"`);
+  return { num, den: 1 };
+}
+
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { [a, b] = [b, a % b]; }
+  return a;
+}
+function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
+function simplify(num, den) {
+  const g = gcd(num, den);
+  return { num: num / g, den: den / g };
+}
+
+function readRecipients(containerId) {
+  const rows = document.querySelectorAll(`#${containerId} .recipient-row`);
+  const list = [];
+  rows.forEach((row, i) => {
+    const name = row.querySelector(".name-input").value.trim() || `Recipient ${i+1}`;
+    const fracStr = row.querySelector(".fraction-input").value;
+    const { num, den } = parseFraction(fracStr);
+    list.push({ name, num, den });
+  });
+  return list;
+}
+
+/* ===== 1. FRACTION SPLITTER ===== */
+function calculateSplit() {
+  const resultsEl = document.getElementById("splitResults");
+  resultsEl.style.display = "none";
+  resultsEl.innerHTML = "";
+
+  try {
+    const fracStr = document.getElementById("splitFraction").value;
+    const persons = parseInt(document.getElementById("splitPersons").value, 10);
+
+    if (!Number.isInteger(persons) || persons < 1) {
+      throw new Error("Please enter a valid number of persons (1 or more).");
+    }
+
+    const { num, den } = parseFraction(fracStr);
+    const each = simplify(num, den * persons);
+    const total = simplify(num, den);
+
+    let html = `<div class="ratio-line">Split ${total.num}/${total.den} among ${persons} ${persons === 1 ? "person" : "persons"}:</div>`;
+    html += `<div class="result-row">
+      <span class="name">Each person</span>
+      <span class="points">${each.num}/${each.den} = ${(each.num / each.den).toFixed(6)}</span>
+    </div>`;
+    html += `<div class="ratio-line">Sum check: ${persons} × ${each.num}/${each.den} = ${total.num}/${total.den}</div>`;
+
+    resultsEl.innerHTML = html;
+    resultsEl.style.display = "block";
+    saveState();
+
+  } catch (err) {
+    resultsEl.innerHTML = `<div class="error">Error: ${escapeHtml(err.message)}</div>`;
+    resultsEl.style.display = "block";
+  }
+}
+
+function resetSplit() {
+  document.getElementById("splitFraction").value = "";
+  document.getElementById("splitPersons").value = "";
+  document.getElementById("splitResults").style.display = "none";
+  document.getElementById("splitResults").innerHTML = "";
+  saveState();
+}
+
+/* ===== 2. FIXED SHARES ===== */
+function calculateFixed() {
+  const fixedResultsEl = document.getElementById("fixedResults");
+  fixedResultsEl.style.display = "none";
+  fixedResultsEl.innerHTML = "";
+
+  try {
+    const fixedTotal = parseFloat(document.getElementById("fixedTotal").value);
+    if (isNaN(fixedTotal)) throw new Error("Please enter a valid total points value.");
+
+    const fixedRecipients = readRecipients("fixedRecipients");
+    if (fixedRecipients.length === 0) throw new Error("Please add at least one recipient.");
+
+    let fixedSum = 0;
+    let fixedHtml = "<h3>Fixed Shares Result</h3>";
+    fixedRecipients.forEach(r => {
+      const frac = r.num / r.den;
+      const share = frac * fixedTotal;
+      fixedSum += share;
+      fixedHtml += `<div class="result-row">
+        <span class="name">${escapeHtml(r.name)}</span>
+        <span class="points">${share.toFixed(6)} points</span>
+      </div>`;
+    });
+
+    if (fixedSum > fixedTotal + 1e-9) {
+      throw new Error(`Fixed shares add up to ${fixedSum.toFixed(6)}, which exceeds the total of ${fixedTotal}.`);
+    }
+
+    const leftover = fixedTotal - fixedSum;
+    fixedHtml += `<div class="sum-line">Sum of fixed shares: ${fixedSum.toFixed(6)}</div>`;
+    fixedHtml += `<div class="leftover-line">Leftover shares: ${leftover.toFixed(6)} points</div>`;
+    fixedResultsEl.innerHTML = fixedHtml;
+    fixedResultsEl.style.display = "block";
+
+    document.getElementById("ratioTotal").value = leftover;
+    saveState();
+    updateCombined();
+
+  } catch (err) {
+    const isAwl = /exceeds the total/i.test(err.message);
+    fixedResultsEl.innerHTML =
+      `<div class="error">Error: ${escapeHtml(err.message)}</div>` +
+      (isAwl ? `<div class="awl-needed">Awl needed</div>` : "");
+    fixedResultsEl.style.display = "block";
+  }
+}
+
+function resetFixed() {
+  document.getElementById("fixedRecipients").innerHTML = "";
+  document.getElementById("fixedTotal").value = "";
+  document.getElementById("fixedResults").style.display = "none";
+  document.getElementById("fixedResults").innerHTML = "";
+  addFixedRecipient();
+  saveState();
+  updateCombined();
+}
+
+/* ===== 3. AWL SHARES ===== */
+function computeWeights(recipients) {
+  let allIntDen = true;
+  for (const r of recipients) {
+    if (!Number.isInteger(r.den)) { allIntDen = false; break; }
+  }
+  let weights;
+  if (allIntDen) {
+    const lcmVal = recipients.reduce((acc, r) => lcm(acc, r.den), 1);
+    weights = recipients.map(r => ({
+      name: r.name,
+      weight: r.num * (lcmVal / r.den)
+    }));
+  } else {
+    weights = recipients.map(r => ({
+      name: r.name,
+      weight: r.num / r.den
+    }));
+  }
+  const totalWeight = weights.reduce((s, w) => s + w.weight, 0);
+  if (totalWeight === 0) throw new Error("Sum of fractions is zero — cannot distribute.");
+  return { weights, totalWeight };
+}
+
+function buildResultsHtml(weights, totalWeight, total, extraTopHtml = "") {
+  let html = extraTopHtml;
+  let sum = 0;
+  weights.forEach(w => {
+    const share = total * (w.weight / totalWeight);
+    sum += share;
+    html += `<div class="result-row">
+      <span class="name">${escapeHtml(w.name)}</span>
+      <span class="points">${share.toFixed(6)} points</span>
+    </div>`;
+  });
+  html += `<div class="sum-line">Sum of shares: ${sum.toFixed(6)}</div>`;
+  return { html, sum };
+}
+
+function calculateRatio() {
+  const ratioResultsEl = document.getElementById("ratioResults");
+  ratioResultsEl.style.display = "none";
+  ratioResultsEl.innerHTML = "";
+
+  try {
+    const ratioTotal = parseFloat(document.getElementById("ratioTotal").value);
+    if (isNaN(ratioTotal)) throw new Error("Please enter a valid total points value.");
+
+    const ratioRecipients = readRecipients("ratioRecipients");
+    if (ratioRecipients.length === 0) throw new Error("Please add at least one recipient.");
+
+    const ratioData = computeWeights(ratioRecipients);
+
+    const ratioParts = ratioData.weights.map(w => {
+      const v = Number.isInteger(w.weight) ? w.weight : parseFloat(w.weight.toFixed(6));
+      return `${escapeHtml(w.name)}=${v}`;
+    });
+
+    let ratioHeader = `
+      <div class="result-header-row">
+        <h3>Awl Shares Result</h3>
+        <button type="button" class="result-copy-btn" onclick="copyRatioResults()">
+          <i class="fas fa-copy"></i> Copy
+        </button>
+      </div>`;
+    ratioHeader += `<div class="ratio-line">Ratio (weights): ${ratioParts.join(" : ")}</div>`;
+    ratioHeader += `<div class="ratio-line">Total weight = ${parseFloat(ratioData.totalWeight.toFixed(6))}</div>`;
+    ratioHeader += `<div style="margin-top:10px;"></div>`;
+
+    const ratioBuilt = buildResultsHtml(ratioData.weights, ratioData.totalWeight, ratioTotal, ratioHeader);
+    ratioResultsEl.innerHTML = ratioBuilt.html;
+    ratioResultsEl.style.display = "block";
+
+    saveState();
+    updateCombined();
+
+  } catch (err) {
+    ratioResultsEl.innerHTML = `<div class="error">Error: ${escapeHtml(err.message)}</div>`;
+    ratioResultsEl.style.display = "block";
+  }
+}
+
+function resetRatio() {
+  document.getElementById("ratioRecipients").innerHTML = "";
+  document.getElementById("ratioTotal").value = "";
+  document.getElementById("ratioResults").style.display = "none";
+  document.getElementById("ratioResults").innerHTML = "";
+  addRatioRecipient();
+  saveState();
+  updateCombined();
+}
+
+/* Copy Awl Shares results */
+function copyRatioResults() {
+  const box = document.getElementById("ratioResults");
+  if (!box) return;
+
+  let text = "";
+  const ratioLines = box.querySelectorAll(".ratio-line");
+  ratioLines.forEach(l => { text += l.textContent + "\n"; });
+
+  const rows = box.querySelectorAll(".result-row");
+  rows.forEach(row => {
+    const name = row.querySelector(".name").textContent;
+    const points = row.querySelector(".points").textContent;
+    text += `${name}: ${points}\n`;
+  });
+
+  const sumLine = box.querySelector(".sum-line");
+  if (sumLine) text += `\n${sumLine.textContent}`;
+
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    const btn = box.querySelector(".result-copy-btn");
+    if (!btn) return;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => { btn.innerHTML = original; }, 2000);
+  }).catch(err => alert("Failed to copy: " + err));
+}
+
+/* ===== 4. COMBINED SUMMARY ===== */
+function updateCombined() {
+  const fixedBox = document.getElementById("fixedResults");
+  const ratioBox = document.getElementById("ratioResults");
+  const combinedSection = document.getElementById("combinedSection");
+  const combinedResults = document.getElementById("combinedResults");
+
+  const fixedCalculated = fixedBox.style.display === "block" && !fixedBox.querySelector(".error");
+  const ratioCalculated = ratioBox.style.display === "block" && !ratioBox.querySelector(".error");
+
+  if (fixedCalculated && ratioCalculated) {
+    combinedSection.style.display = "block";
+
+    let html = "";
+    let totalSum = 0;
+
+    const fixedRows = fixedBox.querySelectorAll(".result-row");
+    fixedRows.forEach(row => {
+      const name = row.querySelector(".name").textContent;
+      const pointsText = row.querySelector(".points").textContent;
+      const pointsVal = parseFloat(pointsText);
+      totalSum += pointsVal;
+      html += `<div class="result-row"><span class="name">${escapeHtml(name)}</span><span class="points">${pointsText}</span></div>`;
+    });
+
+    const ratioRows = ratioBox.querySelectorAll(".result-row");
+    ratioRows.forEach(row => {
+      const name = row.querySelector(".name").textContent;
+      const pointsText = row.querySelector(".points").textContent;
+      const pointsVal = parseFloat(pointsText);
+      totalSum += pointsVal;
+      html += `<div class="result-row"><span class="name">${escapeHtml(name)}</span><span class="points">${pointsText}</span></div>`;
+    });
+
+    html += `<div class="sum-line" style="font-weight:bold; color:inherit;">Total Distributed: ${totalSum.toFixed(2)}</div>`;
+
+    combinedResults.innerHTML = html;
+  } else {
+    combinedSection.style.display = "none";
+    combinedResults.innerHTML = "";
+  }
+}
+
+function copyCombinedResults() {
+  const combinedResults = document.getElementById("combinedResults");
+  if (!combinedResults) return;
+
+  let textToCopy = "";
+  const rows = combinedResults.querySelectorAll(".result-row");
+  rows.forEach(row => {
+    const name = row.querySelector(".name").textContent;
+    const points = row.querySelector(".points").textContent;
+    textToCopy += `${name}: ${points}\n`;
+  });
+
+  const sumLine = combinedResults.querySelector(".sum-line");
+  if (sumLine) {
+    textToCopy += `\n${sumLine.textContent}`;
+  }
+
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    const btn = document.querySelector(".copy-btn");
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+  }).catch(err => {
+    alert("Failed to copy: " + err);
+  });
+}
+
+/* ===== STATE PERSISTENCE ===== */
+function saveState() {
+  const state = {
+    splitFraction: document.getElementById("splitFraction").value,
+    splitPersons: document.getElementById("splitPersons").value,
+    splitResultsHTML: document.getElementById("splitResults").innerHTML,
+    splitResultsVisible: document.getElementById("splitResults").style.display === "block",
+    fixedTotal: document.getElementById("fixedTotal").value,
+    ratioTotal: document.getElementById("ratioTotal").value,
+    fixedRecipients: [],
+    ratioRecipients: [],
+    fixedResultsHTML: document.getElementById("fixedResults").innerHTML,
+    fixedResultsVisible: document.getElementById("fixedResults").style.display === "block",
+    ratioResultsHTML: document.getElementById("ratioResults").innerHTML,
+    ratioResultsVisible: document.getElementById("ratioResults").style.display === "block"
+  };
+  document.querySelectorAll("#fixedRecipients .recipient-row").forEach(row => {
+    state.fixedRecipients.push({
+      name: row.querySelector(".name-input").value,
+      fraction: row.querySelector(".fraction-input").value
+    });
+  });
+  document.querySelectorAll("#ratioRecipients .recipient-row").forEach(row => {
+    state.ratioRecipients.push({
+      name: row.querySelector(".name-input").value,
+      fraction: row.querySelector(".fraction-input").value
+    });
+  });
+  sessionStorage.setItem("mainState", JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = sessionStorage.getItem("mainState");
+  if (!raw) {
+    addFixedRecipient();
+    addRatioRecipient();
+    return;
+  }
+  try {
+    const state = JSON.parse(raw);
+
+    document.getElementById("splitFraction").value = state.splitFraction || "";
+    document.getElementById("splitPersons").value = state.splitPersons || "";
+
+    if (state.splitResultsHTML) {
+      document.getElementById("splitResults").innerHTML = state.splitResultsHTML;
+      document.getElementById("splitResults").style.display = state.splitResultsVisible ? "block" : "none";
+    }
+
+    document.getElementById("fixedTotal").value = state.fixedTotal ?? "";
+    document.getElementById("ratioTotal").value = state.ratioTotal ?? "";
+
+    document.getElementById("fixedRecipients").innerHTML = "";
+    if (state.fixedRecipients && state.fixedRecipients.length) {
+      state.fixedRecipients.forEach(r => addFixedRecipient(r.name, r.fraction));
+    } else {
+      addFixedRecipient();
+    }
+
+    document.getElementById("ratioRecipients").innerHTML = "";
+    if (state.ratioRecipients && state.ratioRecipients.length) {
+      state.ratioRecipients.forEach(r => addRatioRecipient(r.name, r.fraction));
+    } else {
+      addRatioRecipient();
+    }
+
+    if (state.fixedResultsHTML) {
+      document.getElementById("fixedResults").innerHTML = state.fixedResultsHTML;
+      document.getElementById("fixedResults").style.display = state.fixedResultsVisible ? "block" : "none";
+    }
+    if (state.ratioResultsHTML) {
+      document.getElementById("ratioResults").innerHTML = state.ratioResultsHTML;
+      document.getElementById("ratioResults").style.display = state.ratioResultsVisible ? "block" : "none";
+    }
+
+    updateCombined();
+  } catch (e) {
+    addFixedRecipient();
+    addRatioRecipient();
+  }
+}
+
+/* ===== THEME ===== */
+function initTheme() {
+  const saved = sessionStorage.getItem("theme");
+  if (saved === "dark" || saved === "light") {
+    document.documentElement.setAttribute("data-theme", saved);
+  } else {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+  }
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) {
+    meta.setAttribute("content",
+      document.documentElement.getAttribute("data-theme") === "dark" ? "#071019" : "#0b2b44");
+  }
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  sessionStorage.setItem("theme", next);
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#071019" : "#0b2b44");
+}
+
+document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+initTheme();
+loadState();
+</script>
+</body>
+</html>
